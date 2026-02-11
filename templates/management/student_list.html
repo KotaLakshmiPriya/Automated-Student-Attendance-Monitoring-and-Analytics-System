@@ -1,0 +1,58 @@
+{% extends 'base2.html' %}
+{% block title %}Student Management | Smart AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6 animate-in fade-in duration-700">
+    <div class="flex justify-between items-center bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
+        <div>
+            <h2 class="poppins text-2xl font-bold text-blue-900">Student Directory</h2>
+            <p class="text-xs font-medium text-gray-400 uppercase tracking-widest">Enrollment & Identity Status</p>
+        </div>
+        <a href="{% url 'management:add_student' %}" class="bg-teal-500 hover:bg-teal-600 text-white px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest transition-all shadow-lg shadow-teal-500/20">
+            <i class="fa-solid fa-graduation-cap mr-2"></i> Enroll Student
+        </a>
+    </div>
+
+    <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="bg-gray-50/50">
+                    <th class="px-8 py-5 text-[10px] font-black uppercase text-blue-900 tracking-[0.2em]">Roll Number</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase text-blue-900 tracking-[0.2em]">Student Name</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase text-blue-900 tracking-[0.2em]">Face Data Status</th>
+                    <th class="px-8 py-5 text-[10px] font-black uppercase text-blue-900 tracking-[0.2em] text-center">Control</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                {% for student in students %}
+                <tr class="hover:bg-blue-50/30 transition-colors">
+                    <td class="px-8 py-5">
+                        <span class="text-blue-900 font-black text-sm">{{ student.user_id_code }}</span>
+                    </td>
+                    <td class="px-8 py-5">
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold text-gray-800">{{ student.get_full_name }}</span>
+                            <span class="text-[11px] text-gray-400 font-medium lowercase">{{ student.email }}</span>
+                        </div>
+                    </td>
+                    <td class="px-8 py-5">
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full {% if student.has_face_data %}bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.6)]{% else %}bg-amber-400{% endif %}"></div>
+                            <span class="text-[10px] font-black uppercase {% if student.has_face_data %}text-teal-600{% else %}text-amber-500{% endif %}">
+                                {% if student.has_face_data %}Identity Synced{% else %}Pending Scan{% endif %}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="px-8 py-5 text-center">
+                        <a href="{% url 'management:delete_student' student.pk %}" onclick="return confirm('Remove student record?')" 
+                           class="text-gray-300 hover:text-red-500 transition-colors p-2">
+                            <i class="fa-solid fa-circle-minus"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

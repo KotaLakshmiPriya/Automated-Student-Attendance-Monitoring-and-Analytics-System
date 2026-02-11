@@ -1,0 +1,106 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Admin Analytics | Smart Attendance AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-8 animate-in fade-in duration-700">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
+            <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-900 shadow-inner">
+                <i class="fa-solid fa-users text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Active Students</p>
+                <h3 class="text-2xl font-bold text-blue-900 poppins">{{ total_students }}</h3>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
+            <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center text-teal-600 shadow-inner">
+                <i class="fa-solid fa-chalkboard-user text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Total Faculty</p>
+                <h3 class="text-2xl font-bold text-blue-900 poppins">{{ total_faculty|default:"0" }}</h3>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
+            <div class="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                <i class="fa-solid fa-chart-line text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Daily Average</p>
+                <h3 class="text-2xl font-bold text-blue-900 poppins">{{ avg_attendance|floatformat:3 }}%</h3>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-5">
+            <div class="w-14 h-14 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 shadow-inner">
+                <i class="fa-solid fa-bell text-2xl"></i>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Active Alerts</p>
+                <h3 class="text-2xl font-bold text-blue-900 poppins">3</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h3 class="poppins text-xl font-bold text-blue-900">Department Performance</h3>
+                    <p class="text-xs text-gray-400 font-medium">Comparative analysis across branches</p>
+                </div>
+                <a href="{% url 'management:department_list' %}" class="text-teal-600 font-bold text-xs uppercase tracking-widest flex items-center gap-2">
+                    View Details <i class="fa-solid fa-chevron-right"></i>
+                </a>
+            </div>
+            
+            <div class="space-y-6">
+                {% for dept in department_stats %}
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-bold uppercase tracking-wider">
+                        <span class="text-gray-700">{{ dept.name }} ({{ dept.code }})</span>
+                        <span class="text-blue-900">{{ dept.avg }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-50 h-3 rounded-full overflow-hidden border border-gray-100">
+                        <div class="h-full bg-teal-500 rounded-full transition-all duration-1000" style="width: {{ dept.avg }}%"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-400 text-sm italic">No department data available.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-blue-900 p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+            <div class="relative z-10 h-full flex flex-col justify-between">
+                <div>
+                    <h3 class="poppins text-xl font-bold mb-2">Generate Reports</h3>
+                    <p class="text-blue-200 text-xs font-medium leading-relaxed">
+                        Export institutional data into professional PDF/CSV formats for academic audit.
+                    </p>
+                </div>
+
+                <div class="space-y-4 py-8">
+                    <a href="{% url 'analytics:download_pdf' %}" class="flex items-center justify-between p-4 bg-white/10 rounded-2xl border border-white/10 hover:bg-white/20 transition-all">
+                        <span class="text-xs font-bold uppercase tracking-widest">Monthly Summary</span>
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </a>
+                    <a href="javascript:void(0)" onclick="showToast('CSV Exporting coming soon!')" class="flex items-center justify-between p-4 bg-white/10 rounded-2xl border border-white/10 hover:bg-white/20 transition-all">
+                        <span class="text-xs font-bold uppercase tracking-widest">Low Attendance List</span>
+                        <i class="fa-solid fa-file-csv"></i>
+                    </a>
+                </div>
+                <button onclick="showToast('Processing institutional data...')" class="w-full bg-teal-500 hover:bg-teal-400 text-white font-black py-4 rounded-2xl uppercase tracking-[0.2em] text-[10px] transition-all shadow-lg">
+                    Process All Data
+                </button>
+            </div>
+            <div class="absolute -bottom-10 -right-10 w-40 h-40 bg-white/5 rounded-full"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

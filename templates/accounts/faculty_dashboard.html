@@ -1,0 +1,128 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Faculty Control Center | Smart AI{% endblock %}
+{% block dashboard_title %}Faculty Control Center{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-8 animate-in fade-in duration-700">
+    
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm relative overflow-hidden">
+            <div class="relative z-10">
+                <h2 class="poppins text-3xl font-bold text-blue-900">
+                    Welcome, Prof. {{ user.last_name|default:user.email }}
+                </h2>
+                <p class="text-gray-500 font-medium mt-1">
+                    Ready to manage your sessions for {{ today|date:"l" }}?
+                </p>
+                
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a href="{% url 'attendance:take_attendance' %}" class="btn-glow px-8 py-3 rounded-xl text-white text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                        <i class="fa-solid fa-camera"></i> Launch Face Scanner
+                    </a>
+                    <a href="{% url 'analytics:faculty_analytics' %}" class="px-8 py-3 bg-teal-50 text-teal-600 rounded-xl text-xs font-bold uppercase tracking-widest border border-teal-100 hover:bg-teal-100 transition-all">
+                        View Analytics
+                    </a>
+                </div>
+            </div>
+            <i class="fa-solid fa-chalkboard-user text-9xl text-blue-50/50 absolute -right-8 -bottom-8"></i>
+        </div>
+
+        <div class="bg-blue-900 p-8 rounded-[2.5rem] text-white shadow-xl flex flex-col justify-between">
+            <div>
+                <p class="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-2">Engine Status</p>
+                <h3 class="poppins text-lg font-bold">OpenCV Core Online</h3>
+            </div>
+            <div class="py-4">
+                <div class="flex items-center gap-3 text-xs opacity-80 mb-2">
+                    <i class="fa-solid fa-microchip text-teal-400"></i> Haar Cascade Frontal V2
+                </div>
+                <div class="flex items-center gap-3 text-xs opacity-80">
+                    <i class="fa-solid fa-bolt text-teal-400"></i> Real-time Processing Active
+                </div>
+            </div>
+            <div class="pt-4 border-t border-white/10 text-[10px] font-bold uppercase tracking-widest text-blue-300">
+                Authorized Session ID: #{{ user.id|stringformat:"04d" }}FAC
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+            <h3 class="poppins text-lg font-bold text-blue-900 mb-6">Your Subjects</h3>
+            <div class="space-y-4">
+                {% for slot in assigned_slots %}
+                <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between hover:border-teal-300 transition-colors">
+                    <div>
+                        <p class="text-sm font-bold text-blue-900">{{ slot.subject.name }}</p>
+                        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ slot.section }}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-gray-300"></i>
+                </div>
+                {% empty %}
+                <div class="text-center py-6">
+                    <i class="fa-solid fa-calendar-xmark text-gray-200 text-3xl mb-2"></i>
+                    <p class="text-gray-400 text-xs italic">No subjects assigned in timetable.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+                <h3 class="poppins text-lg font-bold text-blue-900">Recent Sessions Conducted</h3>
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Last 5 Sessions</span>
+            </div>
+            <div class="flex-grow overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Date</th>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Class Info</th>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Attendance</th>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">Database</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for session in recent_sessions %}
+                        <tr class="hover:bg-teal-50/30 transition-all group">
+                            <td class="px-8 py-4 text-xs font-bold text-gray-500">{{ session.date|date:"d M Y" }}</td>
+                            <td class="px-8 py-4">
+                                <p class="text-sm font-semibold text-blue-900 group-hover:text-teal-600 transition-colors">
+                                    {{ session.subject__name }}
+                                </p>
+                                <p class="text-[9px] font-black text-gray-400 uppercase tracking-tighter">
+                                    {{ session.section__year }} Year - {{ session.section__section_name }}
+                                </p>
+                            </td>
+                            <td class="px-8 py-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-teal-600">{{ session.present_count }} Students</span>
+                                    <div class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></div>
+                                </div>
+                            </td>
+                            <td class="px-8 py-4 text-right">
+                                <span class="text-[9px] font-black px-3 py-1 bg-green-100 text-green-700 rounded-full uppercase tracking-widest border border-green-200">
+                                    Synced
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-8 py-20 text-center">
+                                <div class="opacity-20 mb-4">
+                                    <i class="fa-solid fa-database text-5xl"></i>
+                                </div>
+                                <p class="text-gray-400 text-sm italic">No attendance sessions recorded yet.</p>
+                                <a href="{% url 'attendance:take_attendance' %}" class="text-teal-500 text-xs font-bold uppercase mt-4 block hover:underline">Start your first session now</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

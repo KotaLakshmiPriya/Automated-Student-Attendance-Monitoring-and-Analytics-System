@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Attendance AI{% endblock %}</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #1E3A8A;
+            --secondary: #14B8A6;
+            --bg-light: #F8FAFC;
+            --soft-gray: #E2E8F0;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: #1F2937; scroll-behavior: smooth; }
+        h1, h2, h3, .poppins { font-family: 'Poppins', sans-serif; }
+
+        .btn-glow {
+            background: linear-gradient(135deg, var(--primary) 0%, #3B82F6 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+        }
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(20, 184, 166, 0.4);
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--soft-gray);
+        }
+
+        .pattern-bg {
+            background-image: radial-gradient(#1e3a8a10 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .nav-link-hover {
+            position: relative;
+            color: var(--primary);
+        }
+        .nav-link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+        .nav-link-hover:hover::after { width: 100%; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="pattern-bg min-h-screen flex flex-col">
+
+    <nav class="glass-nav sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-900 rounded-lg flex items-center justify-center text-white shadow-lg">
+                    <i class="fa-solid fa-id-badge text-xl"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight text-blue-900 poppins">Smart<span class="text-teal-500">Attendance</span></span>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8">
+                <a href="/" class="nav-link-hover font-semibold text-sm">Home</a>
+                <a href="#features" class="nav-link-hover font-semibold text-sm">Features</a>
+                <a href="{% url 'accounts:login' %}" class="text-blue-900 font-bold text-sm">Login</a>
+                <a href="{% url 'accounts:signup' %}" class="btn-glow px-6 py-2.5 rounded-full text-white text-sm font-bold uppercase tracking-wider">
+                    Sign Up
+                </a>
+            </div>
+            
+            <button class="md:hidden text-blue-900"><i class="fa-solid fa-bars-staggered text-2xl"></i></button>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-12">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div class="col-span-1 md:col-span-2">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-graduation-cap text-teal-500 text-2xl"></i>
+                    <span class="text-xl font-bold text-blue-900 poppins">Academic AI Platform</span>
+                </div>
+                <p class="text-gray-500 text-sm max-w-sm leading-relaxed">
+                    Revolutionizing campus management through Computer Vision and Automated Analytics. Secure, Accurate, and Scalable.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-bold text-blue-900 mb-4">Quick Links</h4>
+                <ul class="space-y-2 text-sm text-gray-600">
+                    <li><a href="#" class="hover:text-teal-500 transition-colors">Admin Portal</a></li>
+                    <li><a href="#" class="hover:text-teal-500 transition-colors">Faculty Support</a></li>
+                    <li><a href="#" class="hover:text-teal-500 transition-colors">Student Guide</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-blue-900 mb-4">Support</h4>
+                <p class="text-sm text-gray-500"><i class="fa-solid fa-envelope mr-2"></i> support@campusai.edu</p>
+                <div class="flex gap-4 mt-4">
+                    <i class="fa-brands fa-github text-gray-400 hover:text-blue-900 cursor-pointer"></i>
+                    <i class="fa-brands fa-linkedin text-gray-400 hover:text-blue-900 cursor-pointer"></i>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto px-6 mt-12 pt-8 border-t border-gray-100 text-center text-xs text-gray-400 font-medium">
+            &copy; 2026 Automated Attendance System | B.Tech Final Year Project
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

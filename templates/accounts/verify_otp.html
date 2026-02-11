@@ -1,0 +1,34 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block title %}Verify OTP | Smart Attendance AI{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center py-24 px-4">
+    <div class="max-w-md w-full bg-white p-10 rounded-[2.5rem] border border-gray-200 shadow-2xl text-center space-y-8 animate-in zoom-in duration-500">
+        <div class="w-20 h-20 bg-teal-50 rounded-full flex items-center justify-center mx-auto border-4 border-white shadow-lg">
+            <i class="fa-solid fa-envelope-open-text text-3xl text-teal-500"></i>
+        </div>
+        
+        <div>
+            <h2 class="poppins text-3xl font-bold text-blue-900">Email <span class="text-teal-500">Verification</span></h2>
+            <p class="text-xs text-gray-400 font-bold uppercase tracking-[0.2em] mt-2">Enter the 6-digit code</p>
+        </div>
+
+        <form method="POST" action="{% url 'accounts:verify_otp' %}" class="space-y-8">
+            {% csrf_token %}
+            <div class="flex justify-center gap-3">
+                <input name="otp" type="text" maxlength="6" required placeholder="000000"
+                    class="w-full text-center text-4xl font-bold tracking-[0.5em] py-5 bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl focus:border-teal-500 focus:bg-white focus:ring-0 outline-none text-blue-900 transition-all">
+            </div>
+
+            <button type="submit" class="btn-glow w-full text-white font-bold py-4 rounded-2xl uppercase tracking-[0.2em] text-xs shadow-lg shadow-teal-500/20">
+                Verify & Activate Account
+            </button>
+        </form>
+        
+        <p class="text-xs text-gray-400 font-medium">
+            Didn't receive the code? <a href="#" class="text-blue-900 font-bold hover:underline">Resend OTP</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

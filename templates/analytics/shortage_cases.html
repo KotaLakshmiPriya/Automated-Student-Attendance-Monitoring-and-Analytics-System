@@ -1,0 +1,45 @@
+{% extends 'base2.html' %}
+{% block title %}Shortage Cases{% endblock %}
+
+{% block dashboard_content %}
+<div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+
+    <h2 class="text-xl font-bold text-blue-900 mb-6">
+        Students Below 75% Attendance
+    </h2>
+
+    {% if shortage_students %}
+    <table class="w-full text-left">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-xs uppercase text-gray-400">Student</th>
+                <th class="px-6 py-3 text-xs uppercase text-gray-400">Attendance %</th>
+                <th class="px-6 py-3 text-xs uppercase text-gray-400">Present</th>
+                <th class="px-6 py-3 text-xs uppercase text-gray-400">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in shortage_students %}
+            <tr class="border-b">
+                <td class="px-6 py-4 font-semibold text-blue-900">
+                    {{ item.student.user_id_code }}
+                </td>
+                <td class="px-6 py-4 text-red-500 font-bold">
+                    {{ item.percentage }}%
+                </td>
+                <td class="px-6 py-4">
+                    {{ item.present }}
+                </td>
+                <td class="px-6 py-4">
+                    {{ item.total }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <p class="text-gray-400 italic">No students are below 75% attendance.</p>
+    {% endif %}
+
+</div>
+{% endblock %}

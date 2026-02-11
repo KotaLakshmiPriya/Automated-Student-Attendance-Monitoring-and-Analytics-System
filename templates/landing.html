@@ -1,0 +1,132 @@
+{% extends 'base1.html' %}
+{% load static %}
+
+{% block title %}Smart Attendance AI - Automated Face Recognition{% endblock %}
+
+{% block content %}
+<section class="relative pt-20 pb-32 px-6">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+        <div class="md:w-1/2 space-y-8 animate-in fade-in slide-in-from-left duration-1000">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-800 text-xs font-bold uppercase tracking-widest">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-500"></span>
+                </span>
+                Powered by Haar Cascade AI
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold text-blue-900 leading-[1.1]">
+                Smart Attendance <br>
+                <span class="text-teal-500">Redefined.</span>
+            </h1>
+            <p class="text-lg text-gray-600 leading-relaxed max-w-lg">
+                Eliminate proxy attendance and manual errors. Our OpenCV-driven system detects, recognizes, and logs attendance for entire classes in real-time.
+            </p>
+            <div class="flex flex-wrap gap-4 pt-4">
+                <a href="{% url 'accounts:signup' %}" class="btn-glow px-10 py-4 rounded-xl text-white font-bold uppercase tracking-wider flex items-center gap-2">
+                    Get Started <i class="fa-solid fa-chevron-right text-xs"></i>
+                </a>
+                <a href="#how-it-works" class="px-10 py-4 rounded-xl border-2 border-blue-900 text-blue-900 font-bold uppercase tracking-wider hover:bg-blue-50 transition-all">
+                    Learn More
+                </a>
+            </div>
+        </div>
+
+        <div class="md:w-1/2 relative">
+            <div class="relative z-10 bg-white rounded-3xl shadow-2xl border-8 border-gray-50 overflow-hidden transform hover:scale-[1.02] transition-transform duration-500">
+                <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&q=80&w=1200" alt="Attendance AI Dashboard" class="w-full h-auto">
+                <div class="absolute inset-0 bg-gradient-to-t from-blue-900/40 to-transparent"></div>
+                <div class="absolute bottom-6 left-6 text-white">
+                    <p class="text-xs font-black uppercase tracking-widest opacity-80">AI Interaction</p>
+                    <p class="text-xl font-bold">Multiple Face Recognition Active</p>
+                </div>
+            </div>
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-teal-100 rounded-full blur-3xl opacity-50"></div>
+            <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-200 rounded-full blur-3xl opacity-50"></div>
+        </div>
+    </div>
+</section>
+
+<section class="bg-blue-900 py-10">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div class="space-y-1">
+            <h3 class="text-3xl font-bold text-white">99.8%</h3>
+            <p class="text-blue-300 text-xs font-bold uppercase tracking-widest">Accuracy Rate</p>
+        </div>
+        <div class="space-y-1">
+            <h3 class="text-3xl font-bold text-white">< 2s</h3>
+            <p class="text-blue-300 text-xs font-bold uppercase tracking-widest">Detection Time</p>
+        </div>
+        <div class="space-y-1">
+            <h3 class="text-3xl font-bold text-white">Zero</h3>
+            <p class="text-blue-300 text-xs font-bold uppercase tracking-widest">Proxy Entries</p>
+        </div>
+        <div class="space-y-1">
+            <h3 class="text-3xl font-bold text-white">24/7</h3>
+            <p class="text-blue-300 text-xs font-bold uppercase tracking-widest">Data Availability</p>
+        </div>
+    </div>
+</section>
+
+<section id="features" class="py-24 px-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 space-y-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-blue-900 poppins">Powerful Modules for Education</h2>
+            <div class="w-20 h-1.5 bg-teal-500 mx-auto rounded-full"></div>
+            <p class="text-gray-500 max-w-2xl mx-auto">A comprehensive ecosystem designed for students, faculty, and institutional administrators.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-blue-50 rounded-xl flex items-center justify-center text-blue-900 text-2xl mb-6 group-hover:bg-blue-900 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h3 class="text-xl font-bold text-blue-900 mb-3">Student Portal</h3>
+                <ul class="space-y-3 text-gray-500 text-sm">
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Upload Face Dataset</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Track Monthly Attendance</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Real-time Notifications</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-teal-50 rounded-xl flex items-center justify-center text-teal-600 text-2xl mb-6 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h3 class="text-xl font-bold text-blue-900 mb-3">Faculty Dashboard</h3>
+                <ul class="space-y-3 text-gray-500 text-sm">
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> One-Tap Camera Attendance</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Automated Marking</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> View Performance Reports</li>
+                </ul>
+            </div>
+
+            <div class="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl transition-all group">
+                <div class="w-14 h-14 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600 text-2xl mb-6 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-xl font-bold text-blue-900 mb-3">Admin Oversight</h3>
+                <ul class="space-y-3 text-gray-500 text-sm">
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Faculty/Student CRUD</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> Institutional Analytics</li>
+                    <li><i class="fa-solid fa-check text-teal-500 mr-2"></i> System Logs & Security</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-24 px-6">
+    <div class="max-w-7xl mx-auto bg-gradient-to-r from-blue-900 to-blue-800 rounded-[2.5rem] p-12 text-center text-white relative overflow-hidden">
+        <div class="relative z-10 space-y-6">
+            <h2 class="text-4xl font-bold poppins">Ready to Automate your Campus?</h2>
+            <p class="text-blue-100 max-w-xl mx-auto opacity-80 font-light">Join the future of academic management. Experience high-accuracy face recognition and automated reporting today.</p>
+            <div class="pt-4">
+                <a href="{% url 'accounts:signup' %}" class="bg-teal-500 hover:bg-teal-400 px-12 py-4 rounded-full text-white font-bold uppercase tracking-widest shadow-lg transition-all inline-block">
+                    Create Free Account
+                </a>
+            </div>
+        </div>
+        <div class="absolute -top-24 -right-24 w-64 h-64 border-[20px] border-white/5 rounded-full"></div>
+    </div>
+</section>
+{% endblock %}

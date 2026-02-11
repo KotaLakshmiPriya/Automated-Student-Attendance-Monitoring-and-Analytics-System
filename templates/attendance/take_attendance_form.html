@@ -1,0 +1,102 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Launch Attendance Scanner | Smart AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-3xl mx-auto py-10 animate-in fade-in slide-in-from-bottom-5 duration-700">
+    <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-teal-500/5 rounded-full -mr-16 -mt-16"></div>
+        
+        <div class="relative z-10">
+            <div class="flex items-center gap-6 mb-10">
+                <div class="w-20 h-20 bg-blue-900/10 rounded-3xl flex items-center justify-center border border-blue-900/20 shadow-inner">
+                    <i class="fa-solid fa-camera-retro text-3xl text-blue-900"></i>
+                </div>
+                <div>
+                    <h2 class="poppins text-3xl font-bold text-blue-900">Attendance <span class="text-teal-500">Scanner</span></h2>
+                    <p class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mt-1">Configure Recognition Session</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'attendance:take_attendance' %}" class="space-y-8">
+                {% csrf_token %}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-3">
+                        <label class="text-[10px] font-black uppercase text-blue-900 tracking-widest ml-1 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-teal-500"></i> Academic Subject
+                        </label>
+                        <div class="relative group">
+                            <select name="subject" required 
+                                class="w-full pl-6 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 appearance-none cursor-pointer transition-all">
+                                <option value="" disabled selected>Select Subject</option>
+                                {% for sub in subjects %}
+                                <option value="{{ sub.id }}">{{ sub.name }} ({{ sub.code }})</option>
+                                {% endfor %}
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none group-focus-within:text-blue-900 transition-colors"></i>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <label class="text-[10px] font-black uppercase text-blue-900 tracking-widest ml-1 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-teal-500"></i> Target Section
+                        </label>
+                        <div class="relative group">
+                            <select name="section" required 
+                                class="w-full pl-6 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 appearance-none cursor-pointer transition-all">
+                                <option value="" disabled selected>Select Section</option>
+                                {% for sec in sections %}
+                                <option value="{{ sec.id }}">{{ sec }}</option>
+                                {% endfor %}
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none group-focus-within:text-blue-900 transition-colors"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-blue-900 shadow-sm border border-blue-50">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-black text-blue-900/50 uppercase tracking-widest leading-none mb-1">Session Date</p>
+                            <p class="text-sm font-bold text-blue-900">{% now "l, jS F Y" %}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-black text-teal-600/50 uppercase tracking-widest leading-none mb-1">Engine Status</p>
+                        <p class="text-xs font-bold text-teal-600 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 bg-teal-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(20,184,166,0.6)]"></span> Haar Cascade Ready
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-4">
+                    <button 
+                        type="submit"
+                        class="w-full bg-gradient-to-r from-blue-900 to-blue-700 
+                                hover:from-blue-800 hover:to-blue-600
+                                text-white font-bold 
+                                py-5 rounded-2xl 
+                                uppercase tracking-[0.2em] text-xs 
+                                flex items-center justify-center gap-4 
+                                active:scale-95 transition-all duration-300
+                                shadow-xl shadow-blue-900/30
+                                focus:outline-none focus:ring-4 focus:ring-blue-900/20"
+                        >
+                        <i class="fa-solid fa-video text-lg"></i>
+                        Launch OpenCV Interface
+                    </button>
+
+                    <p class="text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-6 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-info text-blue-900/30"></i> Ensure camera permissions are granted.
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

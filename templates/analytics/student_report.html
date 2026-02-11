@@ -1,0 +1,46 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Attendance Report | Smart AI{% endblock %}
+{% block dashboard_title %}Subject-wise Analysis{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-8 animate-in fade-in duration-700">
+    <div class="flex justify-between items-center bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+        <div>
+            <h2 class="poppins text-2xl font-bold text-blue-900">Academic Standing</h2>
+            <p class="text-xs font-black text-teal-500 uppercase tracking-widest mt-1">Detailed Breakdown</p>
+        </div>
+        <a href="{% url 'analytics:download_pdf' %}" class="bg-blue-900 text-white px-8 py-3 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl flex items-center gap-2 hover:bg-blue-800 transition-all">
+            <i class="fa-solid fa-file-pdf text-lg"></i> Download PDF
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for subject in stats %}
+        <div class="bg-white p-8 rounded-[2rem] border border-gray-100 shadow-sm relative overflow-hidden group hover:border-teal-500 transition-all">
+            <h3 class="font-bold text-blue-900 mb-2">{{ subject.subject }}</h3>
+            <div class="flex items-end gap-2 mb-4">
+                <span class="text-3xl font-black text-blue-900">{{ subject.percentage }}%</span>
+                <span class="text-[10px] font-bold text-gray-400 uppercase pb-1.5">Presence</span>
+            </div>
+            
+            <div class="w-full bg-gray-50 h-2 rounded-full overflow-hidden mb-4">
+                <div class="h-full {% if subject.percentage < 75 %}bg-red-500{% else %}bg-teal-500{% endif %} rounded-full" 
+                     style="width: {{ subject.percentage }}%"></div>
+            </div>
+            
+            <p class="text-xs font-medium text-gray-500">
+                Attended {{ subject.attended }} of {{ subject.total }} sessions
+            </p>
+            
+            {% if subject.percentage < 75 %}
+            <div class="mt-4 flex items-center gap-2 text-red-600 font-bold text-[9px] uppercase tracking-tighter">
+                <i class="fa-solid fa-circle-exclamation"></i> Action Required
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

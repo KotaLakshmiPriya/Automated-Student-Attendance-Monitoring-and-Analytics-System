@@ -1,0 +1,79 @@
+{% extends 'base1.html' %}
+{% load static %}
+{% block title %}Register | Smart Attendance AI{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center py-20 px-4 relative overflow-hidden">
+    <div class="absolute top-1/4 left-1/4 w-64 h-64 bg-blue-900/5 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-64 h-64 bg-teal-500/5 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="max-w-md w-full space-y-8 bg-white/80 backdrop-blur-xl p-10 rounded-[2.5rem] border border-gray-200 shadow-2xl animate-in slide-in-from-bottom-10 duration-700">
+        
+        <div class="text-center">
+            <div class="w-20 h-20 bg-blue-900/10 rounded-2xl flex items-center justify-center mx-auto mb-6 border border-blue-900/20 transition-transform hover:scale-105">
+                <i class="fa-solid fa-user-plus text-3xl text-blue-900"></i>
+            </div>
+            <h2 class="poppins text-3xl font-bold text-blue-900 tracking-tight">
+                Create <span class="text-teal-500">Account</span>
+            </h2>
+            <p class="mt-2 text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">
+                Join the AI Network
+            </p>
+        </div>
+
+        <form class="mt-8 space-y-5" method="POST" action="{% url 'accounts:signup' %}">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div class="relative group">
+                    <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-900 transition-colors"></i>
+                    <input name="email" type="email" required placeholder="Academic Email Address"
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 transition-all">
+                </div>
+
+                <div class="relative group">
+                    <i class="fa-solid fa-id-card absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-900 transition-colors"></i>
+                    <input name="user_id_code" type="text" required placeholder="Roll No / Faculty ID"
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 transition-all">
+                </div>
+                
+                <div class="relative group">
+                    <i class="fa-solid fa-user-tag absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-900 transition-colors z-10"></i>
+                    <select name="role" required
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 appearance-none cursor-pointer transition-all">
+                        <option value="" disabled selected>Select System Role</option>
+                        <option value="student">Student</option>
+                        <option value="faculty">Faculty</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                </div>
+
+                <div class="relative group">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-blue-900 transition-colors"></i>
+                    <input name="password" type="password" required placeholder="Security Password"
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:border-blue-900/50 focus:ring-4 focus:ring-blue-900/5 outline-none font-medium text-gray-700 transition-all">
+                </div>
+            </div>
+
+            <div class="bg-teal-500/5 p-5 rounded-2xl border border-teal-500/20 flex items-start gap-4">
+                <i class="fa-solid fa-shield-halved text-teal-600 mt-1"></i>
+                <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest leading-relaxed">
+                    A secure 6-digit OTP will be transmitted to your email to verify your identity. [cite: 520]
+                </p>
+            </div>
+
+            <button type="submit"
+                class="btn-glow w-full text-white font-bold py-4 rounded-2xl uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-3 active:scale-95 transition-all">
+                <i class="fa-solid fa-fingerprint"></i> Initialize Registration
+            </button>
+            
+            <div class="text-center pt-2">
+                <p class="text-xs text-gray-500 font-medium">
+                    Already registered? 
+                    <a href="{% url 'accounts:login' %}" class="text-blue-900 font-bold hover:text-teal-500 transition-colors ms-1">Existing Session</a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

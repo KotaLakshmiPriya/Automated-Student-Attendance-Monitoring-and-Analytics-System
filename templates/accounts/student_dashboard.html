@@ -1,0 +1,104 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block dashboard_title %}Student Overview{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-8 animate-in fade-in duration-700">
+    
+    <div class="flex flex-col lg:flex-row gap-8">
+        <div class="flex-grow bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm flex items-center justify-between overflow-hidden relative">
+            <div class="relative z-10">
+                <h2 class="poppins text-3xl font-bold text-blue-900">Hello, {{ user.get_full_name|default:"Student" }}!</h2>
+                <p class="text-gray-500 font-medium mt-1">Welcome back to your academic monitoring portal.</p>
+                
+                <div class="mt-6 flex gap-4">
+                    <a href="{% url 'analytics:student_report' %}" class="bg-blue-900 text-white px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-blue-800 transition-all">
+                        View Full Report
+                    </a>
+                </div>
+            </div>
+            <i class="fa-solid fa-graduation-cap text-8xl text-blue-50 absolute -right-4 -bottom-4"></i>
+        </div>
+
+        <div class="w-full lg:w-80 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm text-center">
+            <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 {% if has_face_data %}bg-teal-50 text-teal-500{% else %}bg-amber-50 text-amber-500{% endif %}">
+                <i class="fa-solid {% if has_face_data %}fa-circle-check{% else %}fa-camera{% endif %} text-2xl"></i>
+            </div>
+            <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Face Recognition</p>
+            <h3 class="text-sm font-bold text-blue-900">
+                {% if has_face_data %}Identity Verified{% else %}Needs Enrollment{% endif %}
+            </h3>
+            {% if not has_face_data %}
+                <a href="{% url 'attendance:upload_faces' %}" class="mt-4 inline-block text-[10px] font-black uppercase text-teal-600 underline tracking-widest">Enroll Now</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="bg-white p-10 rounded-[2.5rem] border border-gray-100 shadow-sm flex flex-col items-center justify-center text-center">
+            <h3 class="poppins text-lg font-bold text-blue-900 mb-8">Overall Attendance</h3>
+            
+            <div class="relative flex items-center justify-center">
+                <svg class="w-40 h-40 transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" class="text-gray-100" />
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="12" fill="transparent" 
+                            stroke-dasharray="440" 
+                            style="stroke-dashoffset: calc(440 - (440 * {{ overall_percentage }}) / 100);"
+                            class="{% if overall_percentage < 75 %}text-red-500{% else %}text-teal-500{% endif %} transition-all duration-1000 stroke-current" />
+                </svg>
+                <div class="absolute text-center">
+                    <span class="text-3xl font-black text-blue-900 poppins">{{ overall_percentage }}%</span>
+                </div>
+            </div>
+
+            <p class="mt-8 text-xs font-bold text-gray-400 uppercase tracking-widest">
+                {{ present_count }} of {{ total_count }} Classes Attended
+            </p>
+            
+            {% if overall_percentage < 75 and total_count > 0 %}
+            <div class="mt-4 px-4 py-2 bg-red-50 rounded-lg border border-red-100">
+                <p class="text-[10px] font-black text-red-600 uppercase tracking-tighter">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Low Attendance Warning
+                </p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+                <h3 class="poppins text-lg font-bold text-blue-900">Recent Logs</h3>
+                <span class="text-[10px] font-bold text-gray-400 uppercase">Last 5 Activities</span>
+            </div>
+            <div class="flex-grow overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Date</th>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Subject</th>
+                            <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        {% for log in recent_activity %}
+                        <tr class="hover:bg-teal-50/30 transition-all">
+                            <td class="px-8 py-4 text-xs font-bold text-gray-500">{{ log.date|date:"D, d M" }}</td>
+                            <td class="px-8 py-4 text-sm font-semibold text-blue-900">{{ log.subject.name }}</td>
+                            <td class="px-8 py-4 text-right">
+                                <span class="text-[10px] font-black px-3 py-1 rounded-full uppercase {% if log.is_present %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                                    {% if log.is_present %}Present{% else %}Absent{% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="px-8 py-10 text-center text-gray-400 italic">No attendance records found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

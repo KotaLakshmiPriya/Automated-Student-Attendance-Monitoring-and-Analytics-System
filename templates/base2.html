@@ -1,0 +1,273 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard | Smart Attendance AI{% endblock %}</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome 6.4 FREE -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer" />
+
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #14B8A6;
+            --bg-dark: #0f172a;
+            --card-dark: #111827;
+            --border-dark: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e5e7eb;
+            overflow-x: hidden;
+        }
+
+        .poppins { font-family: 'Poppins', sans-serif; }
+
+        /* Sidebar */
+        .sidebar {
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 18rem;
+        }
+
+        .sidebar.collapsed { width: 5rem; }
+        .sidebar.collapsed .nav-text,
+        .sidebar.collapsed .sidebar-header-text,
+        .sidebar.collapsed .nav-category { display: none; }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .sidebar.collapsed .logo-container { padding: 1.25rem; }
+
+        .main-content {
+            transition: all 0.3s ease;
+            margin-left: 18rem;
+        }
+
+        .main-content.expanded { margin-left: 5rem; }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg,#14b8a6,#0ea5e9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(20,184,166,0.3);
+        }
+
+        /* Header */
+        header {
+            background: #111827;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        /* Dark Card */
+        .card-dark {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            height: 8px;
+            width: 8px;
+            background-color: #EF4444;
+            border-radius: 50%;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="min-h-screen flex">
+
+<!-- Sidebar -->
+<aside id="sidebar" class="sidebar flex flex-col fixed h-full z-50">
+
+    <div class="p-8 logo-container">
+        <a href="#" class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-teal-500 rounded-xl flex items-center justify-center text-white shadow-lg shrink-0">
+                <i class="fa-solid fa-id-badge text-xl"></i>
+            </div>
+            <span class="sidebar-header-text text-xl font-bold tracking-tight text-white poppins">
+                Smart<span class="text-teal-400">AI</span>
+            </span>
+        </a>
+    </div>
+
+    <nav class="flex-grow px-6 space-y-2 overflow-y-auto">
+        <p class="nav-category text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-4 px-2">
+            Main Navigation
+        </p>
+
+        {% if user.role == 'admin' %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie w-5"></i>
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="{% url 'management:faculty_management' %}" class="nav-link {% if 'faculty' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-user-tie w-5"></i>
+                <span class="nav-text">Faculty Management</span>
+            </a>
+
+            <a href="{% url 'management:student_management' %}" class="nav-link {% if 'students' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-user-graduate w-5"></i>
+                <span class="nav-text">Student Management</span>
+            </a>
+
+            <a href="{% url 'management:manage_timetable' %}" class="nav-link {% if 'timetable' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check w-5"></i>
+                <span class="nav-text">Timetable Manager</span>
+            </a>
+
+            <a href="{% url 'analytics:admin_summary' %}" class="nav-link {% if 'summary' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-file-invoice w-5"></i>
+                <span class="nav-text">System Reports</span>
+            </a>
+
+        {% elif user.role == 'faculty' %}
+            <a href="{% url 'accounts:faculty_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'faculty_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-house w-5"></i>
+                <span class="nav-text">Home</span>
+            </a>
+
+            <a href="{% url 'attendance:take_attendance' %}" class="nav-link {% if 'take' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-camera w-5"></i>
+                <span class="nav-text">Take Attendance</span>
+            </a>
+
+            <a href="{% url 'analytics:faculty_analytics' %}" class="nav-link {% if 'analytics' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-chart-line w-5"></i>
+                <span class="nav-text">Class Analytics</span>
+            </a>
+
+        {% elif user.role == 'student' %}
+            <a href="{% url 'accounts:student_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+                <i class="fa-solid fa-chart-line w-5"></i>
+                <span class="nav-text">Overview</span>
+            </a>
+
+            <a href="{% url 'attendance:upload_faces' %}" class="nav-link {% if 'upload' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-camera w-5"></i>
+                <span class="nav-text">Enroll Face Data</span>
+            </a>
+
+            <a href="{% url 'analytics:student_report' %}" class="nav-link {% if 'report' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left w-5"></i>
+                <span class="nav-text">Attendance History</span>
+            </a>
+        {% endif %}
+
+        <div class="pt-6 border-t border-white/10 mt-6">
+            <p class="nav-category text-[10px] font-black uppercase tracking-[0.2em] text-white/40 mb-4 px-2">
+                Account Security
+            </p>
+
+            <a href="{% url 'accounts:logout' %}" class="nav-link text-red-400 hover:text-red-300">
+                <i class="fa-solid fa-power-off w-5"></i>
+                <span class="nav-text">Logout Session</span>
+            </a>
+        </div>
+    </nav>
+</aside>
+
+<!-- Main -->
+<div id="main-content" class="main-content flex-grow flex flex-col">
+
+<header class="h-20 flex items-center justify-between px-10 sticky top-0 z-40">
+
+    <div class="flex items-center gap-4">
+        <button id="sidebar-toggle" class="hidden lg:block text-white hover:bg-gray-800 p-2 rounded-lg transition-colors">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+
+        <div>
+            <h2 class="poppins font-bold text-white text-lg">
+                {% block dashboard_title %}Academic Portal{% endblock %}
+            </h2>
+            <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+                {% now "l, d F Y" %}
+            </p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-6">
+        <a href="{% url 'analytics:notifications' %}" class="relative cursor-pointer hover:scale-110 transition-transform">
+            <i class="fa-solid fa-bell text-gray-400 text-xl"></i>
+            {% if unread_notifications_count > 0 %}
+                <span class="notification-dot"></span>
+            {% endif %}
+        </a>
+
+        <div class="flex items-center gap-3 border-l pl-6 border-gray-700">
+            <div class="text-right">
+                <p class="text-sm font-bold text-white leading-none mb-1">
+                    {{ user.get_full_name|default:user.email }}
+                </p>
+                <p class="text-[9px] font-black uppercase text-teal-400 tracking-widest">
+                    {{ user.role }}
+                </p>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-gray-800 border border-gray-700 flex items-center justify-center text-white shadow-sm">
+                <i class="fa-solid fa-user"></i>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="p-10 flex-grow">
+    {% block dashboard_content %}{% endblock %}
+</div>
+
+</div>
+
+<script>
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('main-content');
+    const sidebarToggle = document.getElementById('sidebar-toggle');
+
+    sidebarToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+        mainContent.classList.toggle('expanded');
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,249 @@
+{% extends 'base2.html' %}
+{% load static %}
+
+{% block title %}Faculty Analytics | Smart Attendance AI{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-10 animate-in fade-in duration-700">
+
+    <!-- ================= HEADER ================= -->
+    <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+        <div>
+            <h2 class="poppins text-2xl font-bold text-blue-900">
+                Class Performance <span class="text-teal-500">Insights</span>
+            </h2>
+            <p class="text-sm text-gray-500 font-medium">
+                Monitoring attendance trends and student engagement levels.
+            </p>
+        </div>
+
+        <div class="flex gap-3">
+            <button class="px-5 py-2.5 bg-blue-50 text-blue-900 rounded-xl text-xs font-bold uppercase tracking-widest border border-blue-100 hover:bg-blue-100 transition-all">
+                <i class="fa-solid fa-calendar-check mr-2"></i> This Semester
+            </button>
+
+            <a href="{% url 'analytics:download_pdf' %}"
+               class="px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest flex items-center 
+                      bg-gradient-to-r from-teal-500 to-teal-600 text-white
+                      hover:from-blue-900 hover:to-blue-800
+                      transition-all duration-300 shadow-lg shadow-teal-500/20 hover:shadow-blue-900/30 active:scale-95">
+                <i class="fa-solid fa-file-export mr-2"></i> Download Report
+            </a>
+        </div>
+    </div>
+
+    <!-- ================= CHART + WATCHLIST ================= -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        <!-- ================= Weekly Attendance Trend ================= -->
+        <div class="md:col-span-2 bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
+
+            <div class="flex justify-between items-center mb-10">
+                <h3 class="poppins text-lg font-bold text-blue-900">
+                    Weekly Attendance Trend
+                </h3>
+
+                <div class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                    <span class="w-2 h-2 bg-teal-500 rounded-full"></span>
+                    Present %
+                </div>
+            </div>
+
+            <!-- Chart Container -->
+            <div class="relative h-72">
+
+                <!-- Grid Lines -->
+                <div class="absolute inset-0 flex flex-col justify-between pointer-events-none">
+                    <div class="border-t border-gray-200"></div>
+                    <div class="border-t border-gray-200"></div>
+                    <div class="border-t border-gray-200"></div>
+                    <div class="border-t border-gray-200"></div>
+                </div>
+
+                <!-- Bars -->
+                <div class="relative z-10 flex items-end justify-between h-full gap-5">
+
+                    {% for log in recent_classes %}
+                    <div class="flex-1 flex flex-col items-center justify-end">
+
+                        <!-- Fixed Height Wrapper -->
+                        <div class="w-full h-56 flex items-end">
+
+                            <div
+                                class="attendance-bar w-full rounded-t-3xl bg-gradient-to-t from-teal-600 to-teal-400 
+                                       transition-all duration-1000 ease-out
+                                       hover:from-blue-900 hover:to-blue-700
+                                       shadow-lg"
+                                data-height="{{ log.present_count|default:0 }}"
+                                style="height: 0%;"
+                            ></div>
+
+                        </div>
+
+                        <!-- Percentage -->
+                        <div class="mt-3 text-xs font-bold text-blue-900">
+                            {{ log.present_count|floatformat:1 }}%
+                        </div>
+
+                        <!-- Date -->
+                        <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
+                            {{ log.date|date:"d M" }}
+                        </div>
+
+                    </div>
+                    {% empty %}
+                    <div class="w-full h-full flex items-center justify-center text-gray-300 italic">
+                        No session data available yet.
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= Critical Watchlist ================= -->
+        <div class="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm flex flex-col justify-between">
+
+            <div>
+                <div class="w-12 h-12 bg-red-50 rounded-2xl flex items-center justify-center text-red-500 mb-6">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                </div>
+
+                <h3 class="poppins text-lg font-bold text-blue-900">
+                    Critical Watchlist
+                </h3>
+
+                <p class="text-xs text-gray-400 font-medium mt-1">
+                    Students below 75% attendance.
+                </p>
+            </div>
+
+            <div class="py-8 space-y-5">
+
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-gray-700">
+                        Total Flagged
+                    </span>
+
+                    <span class="bg-red-100 text-red-600 text-xs font-black px-4 py-1 rounded-full">
+                        {{ watchlist_count|default:0 }}
+                    </span>
+                </div>
+
+                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                    <div class="bg-red-500 h-full transition-all duration-1000"
+                         style="width: {{ watchlist_percentage|default:0 }}%;">
+                    </div>
+                </div>
+
+                <div class="text-right text-xs font-semibold text-gray-500">
+                    {{ watchlist_percentage|floatformat:1 }}% of class
+                </div>
+
+            </div>
+
+            <a href="{% url 'analytics:shortage_cases' %}"
+               class="w-full block text-center py-3 border-2 border-dashed border-gray-200 
+                      text-gray-400 rounded-2xl text-[10px] font-black uppercase tracking-widest 
+                      hover:border-blue-900 hover:text-blue-900 transition-all duration-300">
+                View All Shortage Cases
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ================= RECENT SESSIONS TABLE ================= -->
+     <!-- ================= RECENT SESSIONS TABLE ================= -->
+    <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+
+        <div class="p-8 border-b border-gray-50 flex justify-between items-center">
+            <h3 class="poppins text-lg font-bold text-blue-900">Recent Attendance Sessions</h3>
+            <i class="fa-solid fa-filter text-gray-300 cursor-pointer hover:text-blue-900 transition-colors"></i>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Session Date</th>
+                        <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Present</th>
+                        <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Efficiency</th>
+                        <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Status</th>
+                        <th class="px-8 py-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">Records</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-50">
+
+                    {% for log in recent_classes %}
+                    <tr class="hover:bg-teal-50/30 transition-colors group">
+
+                        <td class="px-8 py-4 text-sm font-bold text-blue-900">
+                            {{ log.date|date:"D, d M Y" }}
+                        </td>
+
+                        <td class="px-8 py-4">
+                            <span class="text-sm font-medium text-gray-600">
+                                {{ log.raw_present|default:log.present_count }} Students
+                            </span>
+                        </td>
+
+                        <td class="px-8 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-24 bg-gray-100 h-1.5 rounded-full overflow-hidden">
+                                    <div class="h-full bg-teal-500"
+                                         style="width: {{ log.present_count }}%">
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold text-blue-900">
+                                    {{ log.present_count }}%
+                                </span>
+                            </div>
+                        </td>
+
+                        <td class="px-8 py-4">
+                            <span class="flex items-center gap-2 text-[10px] font-black text-teal-600 uppercase tracking-widest">
+                                <i class="fa-solid fa-circle-check"></i> Synced
+                            </span>
+                        </td>
+
+                        <td class="px-8 py-4 text-right">
+                            <a href="{% url 'analytics:session_detail' log.date %}"
+                            class="text-gray-300 group-hover:text-blue-900 transition-colors">
+                                <i class="fa-solid fa-circle-arrow-right text-lg"></i>
+                            </a>
+                        </td>
+
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="px-8 py-12 text-center text-gray-400 italic">
+                            No attendance records found for your assigned subjects.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const bars = document.querySelectorAll(".attendance-bar");
+    bars.forEach((bar, index) => {
+        const height = bar.getAttribute("data-height");
+        setTimeout(() => {
+            bar.style.height = height + "%";
+        }, index * 120);
+    });
+});
+</script>
+
+{% endblock %}
