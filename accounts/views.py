@@ -6,20 +6,25 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.utils import timezone
-from django.db.models import Count, Q  # Added for analytics
+from django.db.models import Count, Q
 
 # Local App Imports
 from .models import EmailOTP
-from management.models import Department, Subject, Timetable  # Added Department
-from attendance.models import AttendanceRecord                 # Added AttendanceRecord
+from management.models import Department, Subject, Timetable
+from attendance.models import AttendanceRecord
 
 User = get_user_model()
 
+
+# =========================
+# AUTH VIEWS
+# =========================
 
 def login_view(request):
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
+
         user = authenticate(request, email=email, password=password)
 
         if user:
@@ -30,8 +35,8 @@ def login_view(request):
             login(request, user)
             user.login_count += 1
             user.save()
-            
-            # Redirect based on role
+
+            # Role-based redirect
             if user.role == User.ADMIN:
                 return redirect('accounts:admin_dashboard')
             elif user.role == User.FACULTY:
@@ -43,21 +48,25 @@ def login_view(request):
 
     return render(request, 'accounts/login.html')
 
+
 def landing_view(request):
-    """Renders the public landing page with modern UI"""
+    """Public landing page"""
     return render(request, 'landing.html')
-    
+
+
 def signup_view(request):
     if request.method == 'POST':
         email = request.POST.get('email')
         password = request.POST.get('password')
         role = request.POST.get('role')
-        user_id = request.POST.get('user_id_code') # Roll No or Faculty ID
+        user_id = request.POST.get('user_id_code')
 
+        # ✅ Existing user check
         if User.objects.filter(email=email).exists():
             messages.info(request, 'Account exists. Please login.')
-            return redirect('login')
+            return redirect('accounts:login')  # FIXED
 
+        # ✅ Create inactive user
         user = User.objects.create_user(
             email=email,
             password=password,
@@ -66,9 +75,11 @@ def signup_view(request):
             is_active=False
         )
 
+        # ✅ Generate OTP
         otp = str(random.randint(100000, 999999))
         EmailOTP.objects.update_or_create(user=user, defaults={'otp': otp})
 
+        # ✅ Send email safely
         try:
             send_mail(
                 'Verify your Account - Smart Attendance',
@@ -77,17 +88,23 @@ def signup_view(request):
                 [email],
                 fail_silently=False,
             )
+
             request.session['verify_user'] = user.id
-            return redirect('verify_otp')
-        except:
-            messages.error(request, 'SMTP Error. Check settings.')
-            return redirect('signup')
+            return redirect('accounts:verify_otp')  # FIXED
+
+        except Exception:
+            messages.error(request, 'SMTP Error. Check email settings.')
+            return redirect('accounts:signup')  # FIXED
 
     return render(request, 'accounts/signup.html')
 
+
 def verify_otp_view(request):
     user_id = request.session.get('verify_user')
-    if not user_id: return redirect('signup')
+
+    if not user_id:
+        return redirect('accounts:signup')  # FIXED
+
     user = get_object_or_404(User, id=user_id)
 
     if request.method == 'POST':
@@ -98,30 +115,35 @@ def verify_otp_view(request):
             user.is_active = True
             user.is_verified = True
             user.save()
+
             otp_obj.delete()
-            del request.session['verify_user']
+            request.session.pop('verify_user', None)
+
             return render(request, 'accounts/verify_success.html')
-        messages.error(request, 'Invalid/Expired OTP.')
+
+        messages.error(request, 'Invalid or expired OTP.')
 
     return render(request, 'accounts/verify_otp.html')
 
+
 def logout_view(request):
     logout(request)
-    return redirect('accounts:login') 
+    return redirect('accounts:login')
 
-# --- Role Based Dashboards ---
+
+# =========================
+# DASHBOARDS
+# =========================
 
 @login_required
 def admin_dashboard(request):
-    if request.user.role != 'admin':
+    if request.user.role != User.ADMIN:
         return redirect('accounts:login')
 
-    # Data for Stat Cards
-    total_students = User.objects.filter(role='student').count()
-    total_faculty = User.objects.filter(role='faculty').count()
+    total_students = User.objects.filter(role=User.STUDENT).count()
+    total_faculty = User.objects.filter(role=User.FACULTY).count()
     total_depts = Department.objects.count()
-    
-    # Global Attendance %
+
     total_logs = AttendanceRecord.objects.count()
     present_logs = AttendanceRecord.objects.filter(is_present=True).count()
     avg_attendance = round((present_logs / total_logs * 100), 1) if total_logs > 0 else 0
@@ -131,28 +153,24 @@ def admin_dashboard(request):
         'total_faculty': total_faculty,
         'total_depts': total_depts,
         'avg_attendance': avg_attendance,
-        # Recent logs for the table
-        'recent_logs': AttendanceRecord.objects.all().order_by('-marked_at')[:5]
+        'recent_logs': AttendanceRecord.objects.all().order_by('-marked_at')[:5],
     }
     return render(request, 'accounts/admin_dashboard.html', context)
 
+
 @login_required
 def faculty_dashboard(request):
-    # Role-based access restriction
-    if request.user.role != 'faculty':
+    if request.user.role != User.FACULTY:
         return redirect('accounts:login')
 
-    # Get subjects assigned to this faculty from the Timetable Orchestration
     assigned_slots = Timetable.objects.filter(faculty=request.user)
-    
-    # Get recent attendance sessions using Haar Cascade engine results
-    # We group by session metadata to show class-wise summary
+
     recent_sessions = AttendanceRecord.objects.filter(
         subject__in=assigned_slots.values('subject')
     ).values(
-        'date', 
-        'subject__name', 
-        'section__section_name', 
+        'date',
+        'subject__name',
+        'section__section_name',
         'section__year'
     ).annotate(
         present_count=Count('id', filter=Q(is_present=True))
@@ -165,20 +183,20 @@ def faculty_dashboard(request):
     }
     return render(request, 'accounts/faculty_dashboard.html', context)
 
-    
+
 @login_required
 def student_dashboard(request):
-    if request.user.role != 'student':
+    if request.user.role != User.STUDENT:
         return redirect('accounts:login')
 
-    # Calculate Overall Attendance Percentage
     logs = AttendanceRecord.objects.filter(student=request.user)
     total_records = logs.count()
     present_records = logs.filter(is_present=True).count()
-    
-    overall_percentage = round((present_records / total_records * 100), 1) if total_records > 0 else 0
-    
-    # Get recent attendance activity
+
+    overall_percentage = round(
+        (present_records / total_records * 100), 1
+    ) if total_records > 0 else 0
+
     recent_activity = logs.order_by('-date')[:5]
 
     context = {
@@ -186,6 +204,6 @@ def student_dashboard(request):
         'present_count': present_records,
         'total_count': total_records,
         'recent_activity': recent_activity,
-        'has_face_data': request.user.has_face_data, # From our CustomUser model
+        'has_face_data': request.user.has_face_data,
     }
     return render(request, 'accounts/student_dashboard.html', context)
